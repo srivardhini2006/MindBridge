@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MindBridge — Student Support</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream: #fdf6f0;
+      --blush: #f9e8e0;
+      --peach: #f4a97f;
+      --coral: #e8735a;
+      --teal: #3d9b8f;
+      --teal-light: #6dbfb3;
+      --navy: #1a2b4a;
+      --lavender: #ede8f9;
+      --text-dark: #1a1a2e;
+      --text-mid: #4a5568;
+      --white: #ffffff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: -2;
+      background: linear-gradient(-45deg, #fdf6f0, #f9ede8, #ede8f9, #e4f4f2);
+      background-size: 400% 400%;
+      animation: gradShift 16s ease infinite;
+    }
+    @keyframes gradShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+    .orb { position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: -1; animation: orbFloat ease-in-out infinite; }
+    @keyframes orbFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-28px)} }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 200;
+      width: calc(100% - 80px); max-width: 1100px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.9);
+      border-radius: 18px;
+      box-shadow: 0 8px 32px rgba(26,43,74,0.09);
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; font-weight: 900;
+      color: var(--navy); text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 33px; height: 33px;
+      background: linear-gradient(135deg, var(--coral), var(--peach));
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 10px rgba(232,115,90,0.3);
+    }
+
+    .nav-back {
+      display: flex; align-items: center; gap: 6px;
+      text-decoration: none; color: var(--text-mid);
+      font-weight: 500; font-size: 0.87rem;
+      padding: 7px 13px; border-radius: 9px;
+      transition: all 0.2s;
+    }
+    .nav-back:hover { background: rgba(232,115,90,0.08); color: var(--coral); }
+
+    .nav-back-pill {
+      background: linear-gradient(135deg, var(--coral), var(--peach));
+      color: white !important; font-weight: 600 !important;
+      border-radius: 9px; padding: 7px 14px;
+      box-shadow: 0 4px 12px rgba(232,115,90,0.28);
+      transition: transform 0.2s, box-shadow 0.2s !important;
+    }
+    .nav-back-pill:hover { transform: translateY(-2px) !important; box-shadow: 0 8px 20px rgba(232,115,90,0.4) !important; background: linear-gradient(135deg, var(--coral), var(--peach)) !important; }
+
+    /* ── EMERGENCY BANNER ── */
+    .emergency-banner {
+      background: linear-gradient(135deg, #fff5f5, #ffe8e8);
+      border-bottom: 2px solid #fc8181;
+      padding: 10px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      text-align: center;
+      margin-top: 78px;
+    }
+
+    .emergency-banner p {
+      font-size: 0.88rem;
+      color: #c53030;
+      font-weight: 500;
+    }
+
+    .emergency-banner a {
+      background: #c53030;
+      color: white;
+      padding: 6px 16px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.82rem;
+      transition: background 0.2s;
+    }
+
+    .emergency-banner a:hover { background: #9b2c2c; }
+
+    /* ── MAIN WRAPPER ── */
+    .main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 96px 24px 80px;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-wrap {
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-radius: 16px;
+      padding: 20px 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 28px rgba(26,43,74,0.07), 0 1px 0 rgba(255,255,255,0.8) inset;
+      border: 1px solid rgba(255,255,255,0.82);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .progress-header span {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-mid);
+    }
+
+    .progress-header strong {
+      color: var(--coral);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #f0f0f0;
+      border-radius: 50px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--coral), var(--peach));
+      border-radius: 50px;
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+
+    .steps-indicator {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #f0f0f0;
+      color: var(--text-mid);
+      transition: all 0.3s;
+    }
+
+    .step-pill.active {
+      background: linear-gradient(135deg, var(--coral), var(--peach));
+      color: white;
+    }
+
+    .step-pill.done {
+      background: #e0f4f2;
+      color: var(--teal);
+    }
+
+    /* ── SECTION CARD ── */
+    .section-card {
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 36px;
+      box-shadow: 0 8px 32px rgba(26,43,74,0.08), 0 1px 0 rgba(255,255,255,0.8) inset;
+      border: 1px solid rgba(255,255,255,0.82);
+      display: none;
+      animation: fadeUp 0.4s ease;
+      transition: box-shadow 0.3s;
+    }
+    .section-card:hover { box-shadow: 0 16px 48px rgba(26,43,74,0.11), 0 1px 0 rgba(255,255,255,0.8) inset; }
+    .section-card.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .card-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .icon-coral { background: var(--blush); }
+    .icon-teal { background: #e0f4f2; }
+    .icon-purple { background: var(--lavender); }
+    .icon-blue { background: #e8f0fe; }
+
+    .card-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .card-desc {
+      font-size: 0.95rem;
+      color: var(--text-mid);
+      line-height: 1.6;
+      margin-bottom: 28px;
+      padding-left: 62px;
+    }
+
+    /* ── MOOD SELECTOR ── */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .mood-btn {
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255,255,255,0.75);
+      border-radius: 16px;
+      padding: 20px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 4px 14px rgba(26,43,74,0.05);
+    }
+
+    .mood-btn:hover {
+      border-color: var(--peach);
+      background: rgba(249,232,224,0.7);
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 10px 24px rgba(232,115,90,0.15);
+    }
+
+    .mood-btn.selected {
+      border-color: var(--coral);
+      background: rgba(249,232,224,0.8);
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 10px 24px rgba(232,115,90,0.25);
+    }
+
+    .mood-emoji { font-size: 2.2rem; display: block; margin-bottom: 8px; }
+    .mood-label { font-size: 0.82rem; font-weight: 600; color: var(--text-mid); }
+
+    /* ── QUESTIONS ── */
+    .question-block {
+      margin-bottom: 20px;
+      padding: 20px;
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow: 0 4px 16px rgba(26,43,74,0.05);
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+    .question-block:hover { border-color: rgba(232,115,90,0.25); box-shadow: 0 8px 24px rgba(26,43,74,0.09); transform: translateY(-2px); }
+
+    .question-text {
+      font-size: 0.97rem;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .option-btn {
+      background: rgba(255,255,255,0.7);
+      border: 1.5px solid rgba(255,255,255,0.8);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+      font-size: 0.78rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-mid);
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(26,43,74,0.05);
+    }
+
+    .option-btn:hover {
+      border-color: var(--peach);
+      color: var(--coral);
+      background: rgba(249,232,224,0.75);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(232,115,90,0.15);
+    }
+
+    .option-btn.selected {
+      border-color: var(--coral);
+      background: linear-gradient(135deg, var(--coral), var(--peach));
+      color: white;
+    }
+
+    .option-num {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* ── RESULT CARD ── */
+    .result-display {
+      text-align: center;
+      padding: 28px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+
+    .result-mild { background: linear-gradient(135deg, #e8f8f0, #d4f0e4); border: 2px solid #4ade80; }
+    .result-moderate { background: linear-gradient(135deg, #fef9e7, #fde68a); border: 2px solid #f59e0b; }
+    .result-severe { background: linear-gradient(135deg, #fff5f5, #fecaca); border: 2px solid #f87171; }
+
+    .result-emoji { font-size: 3rem; margin-bottom: 12px; }
+    .result-level { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; margin-bottom: 8px; }
+    .result-score { font-size: 0.95rem; color: var(--text-mid); margin-bottom: 6px; }
+    .result-desc { font-size: 0.92rem; line-height: 1.6; }
+
+    .all-results {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .mini-result {
+      padding: 16px 20px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-result-icon { font-size: 1.5rem; }
+    .mini-result-info strong { display: block; font-size: 0.9rem; font-weight: 600; color: var(--navy); }
+    .mini-result-info span { font-size: 0.82rem; color: var(--text-mid); }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--coral), var(--peach));
+      color: white;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-size: 0.97rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(232,115,90,0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(232,115,90,0.4);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--navy);
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-size: 0.97rem;
+      font-weight: 600;
+      border: 2px solid rgba(26,43,74,0.15);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    /* ── CHAT SECTION ── */
+    .chat-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 620px;
+    }
+
+    .chat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .chat-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .online-dot {
+      width: 8px; height: 8px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ── QUICK TOPICS ── */
+    .quick-topics {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .topic-btn {
+      background: var(--blush);
+      border: 1.5px solid rgba(232,115,90,0.2);
+      color: var(--coral);
+      padding: 7px 16px;
+      border-radius: 50px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .topic-btn:hover {
+      background: var(--coral);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    /* ── MESSAGES ── */
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      background: rgba(255,255,255,0.45);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.75);
+      margin-bottom: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .msg {
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      max-width: 78%;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .msg-bot {
+      background: white;
+      color: var(--text-dark);
+      border-bottom-left-radius: 4px;
+      align-self: flex-start;
+      box-shadow: 0 2px 8px rgba(26,43,74,0.06);
+    }
+
+    .msg-user {
+      background: linear-gradient(135deg, var(--coral), var(--peach));
+      color: white;
+      border-bottom-right-radius: 4px;
+      align-self: flex-end;
+    }
+
+    .msg-time {
+      font-size: 0.72rem;
+      opacity: 0.6;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 12px 16px;
+      background: white;
+      border-radius: 18px;
+      border-bottom-left-radius: 4px;
+      align-self: flex-start;
+      width: fit-content;
+      box-shadow: 0 2px 8px rgba(26,43,74,0.06);
+    }
+
+    .typing-dot {
+      width: 7px; height: 7px;
+      background: var(--coral);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%,60%,100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+
+    /* ── CHAT INPUT ── */
+    .chat-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      border: 1.5px solid rgba(255,255,255,0.6);
+      border-radius: 50px;
+      padding: 13px 22px;
+      font-size: 0.92rem;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 14px rgba(26,43,74,0.06);
+    }
+
+    .chat-input-row input:focus { border-color: var(--coral); box-shadow: 0 4px 18px rgba(232,115,90,0.15); }
+
+    .send-btn {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--coral), var(--peach));
+      border: none;
+      border-radius: 50%;
+      color: white;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px rgba(232,115,90,0.35);
+    }
+
+    .send-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(232,115,90,0.45);
+    }
+
+    /* ── SEVERITY BADGE IN CHAT ── */
+    .severity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge-mild { background: #e8f8f0; color: #16a34a; }
+    .badge-moderate { background: #fef9e7; color: #d97706; }
+    .badge-severe { background: #fff5f5; color: #dc2626; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      nav { padding: 14px 20px; }
+      .main { padding: 30px 16px 60px; }
+      .section-card { padding: 24px 18px; }
+      .mood-grid { grid-template-columns: repeat(2, 1fr); }
+      .options-grid { grid-template-columns: repeat(2, 1fr); }
+      .all-results { grid-template-columns: 1fr; }
+      .emergency-banner { padding: 10px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating orbs -->
+<div class="orb" style="width:500px;height:500px;background:rgba(232,115,90,0.1);top:-200px;right:-100px;animation-duration:9s"></div>
+<div class="orb" style="width:380px;height:380px;background:rgba(61,155,143,0.09);bottom:50px;left:-120px;animation-duration:11s;animation-delay:3s"></div>
+<div class="orb" style="width:280px;height:280px;background:rgba(124,58,237,0.07);top:45%;left:35%;animation-duration:13s;animation-delay:5s"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="logo">
+    <div class="logo-icon">🧠</div>
+    MindBridge
+  </a>
+  <div style="display:flex;align-items:center;gap:6px">
+    <a href="index.html" class="nav-back">🏠 Home</a>
+    <a href="guide.html" class="nav-back nav-back-pill">👨‍⚕️ Consultant Portal</a>
+  </div>
+</nav>
+
+<!-- ── VERIFICATION SCREEN ── -->
+<div id="verifyScreen" style="
+  position:fixed; inset:0; z-index:200;
+  background: linear-gradient(135deg, var(--navy) 0%, #2d4a7a 100%);
+  display:flex; align-items:center; justify-content:center; padding:24px;
+">
+  <!-- Orbs inside verify screen -->
+  <div style="position:absolute;width:400px;height:400px;border-radius:50%;background:rgba(232,115,90,0.12);filter:blur(80px);top:-100px;right:-100px;pointer-events:none"></div>
+  <div style="position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(61,155,143,0.1);filter:blur(80px);bottom:-80px;left:-80px;pointer-events:none"></div>
+
+  <div style="
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+    border: 1px solid rgba(255,255,255,0.95);
+    border-radius: 28px; padding: 40px;
+    width: 100%; max-width: 460px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.18);
+    animation: fadeUp 0.5s ease;
+    position: relative; z-index: 1;
+  ">
+
+    <!-- Logo -->
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:28px">
+      <div style="width:38px;height:38px;background:linear-gradient(135deg,var(--coral),var(--peach));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem">🧠</div>
+      <span style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:var(--navy)">MindBridge</span>
+    </div>
+
+    <!-- Step Dots -->
+    <div style="display:flex;align-items:center;margin-bottom:8px">
+      <div id="vdot0" style="width:30px;height:30px;border-radius:50%;background:var(--navy);color:white;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0">1</div>
+      <div id="vline0" style="flex:1;height:2px;background:#f0f0f0;transition:background 0.3s"></div>
+      <div id="vdot1" style="width:30px;height:30px;border-radius:50%;background:#f0f0f0;color:var(--text-mid);display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0">2</div>
+      <div id="vline1" style="flex:1;height:2px;background:#f0f0f0;transition:background 0.3s"></div>
+      <div id="vdot2" style="width:30px;height:30px;border-radius:50%;background:#f0f0f0;color:var(--text-mid);display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0">3</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:28px">
+      <span style="font-size:0.72rem;color:var(--text-mid);font-weight:500">Email</span>
+      <span style="font-size:0.72rem;color:var(--text-mid);font-weight:500">OTP</span>
+      <span style="font-size:0.72rem;color:var(--text-mid);font-weight:500">Voice</span>
+    </div>
+
+    <!-- ── VSTEP 1: Email ── -->
+    <div id="vstep1">
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--navy);margin-bottom:8px">Student Verification</h2>
+      <p style="font-size:0.9rem;color:var(--text-mid);margin-bottom:24px;line-height:1.5">Enter your college email to verify you're a registered student. An OTP will be sent to your email.</p>
+
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-size:0.85rem;font-weight:600;color:var(--text-dark);margin-bottom:8px">College Email</label>
+        <input id="studentEmail" type="email" placeholder="e.g. 2403717672622051@cit.edu.in"
+          style="width:100%;border:1.5px solid #e0e0e0;border-radius:12px;padding:12px 16px;font-size:0.92rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s"
+          onfocus="this.style.borderColor='var(--coral)'" onblur="this.style.borderColor='#e0e0e0'"
+        />
+        <p style="font-size:0.75rem;color:var(--text-mid);margin-top:6px">Must be your 16-digit CIT roll number followed by @cit.edu.in</p>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-size:0.85rem;font-weight:600;color:var(--text-dark);margin-bottom:8px">Your Name</label>
+        <input id="studentName" type="text" placeholder="e.g. Priya Subiksha"
+          style="width:100%;border:1.5px solid #e0e0e0;border-radius:12px;padding:12px 16px;font-size:0.92rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s"
+          onfocus="this.style.borderColor='var(--coral)'" onblur="this.style.borderColor='#e0e0e0'"
+        />
+      </div>
+
+      <p id="verr1" style="color:var(--coral);font-size:0.82rem;margin-bottom:12px;display:none">❌ Please enter your name and a valid CIT email.</p>
+
+      <button onclick="sendOTP()" style="
+        width:100%;background:linear-gradient(135deg,var(--coral),var(--peach));
+        color:white;border:none;border-radius:12px;padding:14px;
+        font-size:0.95rem;font-weight:600;font-family:'DM Sans',sans-serif;
+        cursor:pointer;box-shadow:0 4px 14px rgba(232,115,90,0.3);
+        transition:transform 0.2s
+      " onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+        Send OTP →
+      </button>
+    </div>
+
+    <!-- ── VSTEP 2: OTP ── -->
+    <div id="vstep2" style="display:none">
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--navy);margin-bottom:8px">Enter OTP</h2>
+      <p id="otpSentMsg" style="font-size:0.9rem;color:var(--text-mid);margin-bottom:24px;line-height:1.5">We've sent a 6-digit OTP to your email. Enter it below.</p>
+
+      <!-- OTP boxes -->
+      <div style="display:flex;gap:10px;justify-content:center;margin-bottom:20px" id="otpBoxes">
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,0)"
+          style="width:48px;height:52px;border:2px solid #e0e0e0;border-radius:12px;text-align:center;font-size:1.3rem;font-weight:700;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s"
+          onfocus="this.style.borderColor='var(--coral)'" onblur="this.style.borderColor='#e0e0e0'"
+        />
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,1)"
+          style="width:48px;height:52px;border:2px solid #e0e0e0;border-radius:12px;text-align:center;font-size:1.3rem;font-weight:700;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s"
+          onfocus="this.style.borderColor='var(--coral)'" onblur="this.style.borderColor='#e0e0e0'"
+        />
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,2)"
+          style="width:48px;height:52px;border:2px solid #e0e0e0;border-radius:12px;text-align:center;font-size:1.3rem;font-weight:700;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s"
+          onfocus="this.style.borderColor='var(--coral)'" onblur="this.style.borderColor='#e0e0e0'"
+        />
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,3)"
+          style="width:48px;height:52px;border:2px solid #e0e0e0;border-radius:12px;text-align:center;font-size:1.3rem;font-weight:700;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s"
+          onfocus="this.style.borderColor='var(--coral)'" onblur="this.style.borderColor='#e0e0e0'"
+        />
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,4)"
+          style="width:48px;height:52px;border:2px solid #e0e0e0;border-radius:12px;text-align:center;font-size:1.3rem;font-weight:700;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s"
+          onfocus="this.style.borderColor='var(--coral)'" onblur="this.style.borderColor='#e0e0e0'"
+        />
+        <input type="text" maxlength="1" class="otp-box" oninput="otpNext(this,5)"
+          style="width:48px;height:52px;border:2px solid #e0e0e0;border-radius:12px;text-align:center;font-size:1.3rem;font-weight:700;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s"
+          onfocus="this.style.borderColor='var(--coral)'" onblur="this.style.borderColor='#e0e0e0'"
+        />
+      </div>
+
+      <p id="verr2" style="color:var(--coral);font-size:0.82rem;margin-bottom:12px;display:none;text-align:center">❌ Incorrect OTP. Please try again.</p>
+      <p id="otpHint" style="font-size:0.78rem;color:var(--teal);text-align:center;margin-bottom:16px;font-weight:600"></p>
+
+      <button onclick="verifyOTP()" style="
+        width:100%;background:linear-gradient(135deg,var(--coral),var(--peach));
+        color:white;border:none;border-radius:12px;padding:14px;
+        font-size:0.95rem;font-weight:600;font-family:'DM Sans',sans-serif;
+        cursor:pointer;margin-bottom:12px
+      ">Verify OTP →</button>
+
+      <button onclick="vstep(1)" style="
+        width:100%;background:transparent;color:var(--text-mid);
+        border:1.5px solid #e0e0e0;border-radius:12px;padding:12px;
+        font-size:0.88rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer
+      ">← Back</button>
+    </div>
+
+    <!-- ── VSTEP 3: Voice ── -->
+    <div id="vstep3" style="display:none">
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--navy);margin-bottom:8px">Voice Confirmation 🎤</h2>
+      <p style="font-size:0.9rem;color:var(--text-mid);margin-bottom:20px;line-height:1.5">Please read the phrase below clearly into your microphone. This confirms you are a real person.</p>
+
+      <!-- Phrase box -->
+      <div style="
+        background:var(--blush);border:2px solid rgba(232,115,90,0.3);
+        border-radius:16px;padding:20px;text-align:center;margin-bottom:20px
+      ">
+        <p style="font-size:0.78rem;color:var(--text-mid);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:1px">Read this aloud:</p>
+        <p id="voicePhrase" style="font-size:1.05rem;font-weight:700;color:var(--navy);line-height:1.5"></p>
+      </div>
+
+      <!-- Mic button -->
+      <div style="text-align:center;margin-bottom:20px">
+        <button id="micBtn" onclick="startVoice()" style="
+          width:72px;height:72px;border-radius:50%;
+          background:linear-gradient(135deg,var(--coral),var(--peach));
+          border:none;color:white;font-size:1.8rem;cursor:pointer;
+          box-shadow:0 8px 24px rgba(232,115,90,0.4);
+          transition:transform 0.2s,box-shadow 0.2s
+        ">🎤</button>
+        <p id="micStatus" style="font-size:0.82rem;color:var(--text-mid);margin-top:10px;font-weight:500">Click the mic to start</p>
+      </div>
+
+      <!-- Voice result -->
+      <div id="voiceResult" style="display:none;padding:14px;border-radius:12px;margin-bottom:16px;text-align:center"></div>
+
+      <p id="verr3" style="color:var(--coral);font-size:0.82rem;margin-bottom:12px;display:none;text-align:center"></p>
+
+      <button id="voiceNextBtn" onclick="completeVerification()" style="
+        width:100%;background:linear-gradient(135deg,var(--coral),var(--peach));
+        color:white;border:none;border-radius:12px;padding:14px;
+        font-size:0.95rem;font-weight:600;font-family:'DM Sans',sans-serif;
+        cursor:pointer;display:none;margin-bottom:12px
+      ">Access MindBridge 💙</button>
+
+      <button onclick="vstep(2)" style="
+        width:100%;background:transparent;color:var(--text-mid);
+        border:1.5px solid #e0e0e0;border-radius:12px;padding:12px;
+        font-size:0.88rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer
+      ">← Back</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- EMERGENCY BANNER -->
+<div class="emergency-banner">
+  <p>🆘 In crisis? Reach out immediately — you are not alone.</p>
+  <a href="tel:9152987821">📞 iCall: 9152987821</a>
+  <a href="tel:+919999666555">📞 Vandrevala: +91 9999-666-555</a>
+  <a href="tel:1098">📞 Childline: 1098</a>
+  <a href="tel:112">🚨 Emergency: 112</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-wrap">
+    <div class="progress-header">
+      <span>Your Progress</span>
+      <strong id="progressLabel">Step 1 of 6</strong>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="steps-indicator">
+      <div class="step-pill active" id="pill0">😊 Mood</div>
+      <div class="step-pill" id="pill1">📋 PHQ-9</div>
+      <div class="step-pill" id="pill2">😰 GAD-7</div>
+      <div class="step-pill" id="pill3">🧠 Stress</div>
+      <div class="step-pill" id="pill4">😴 Sleep</div>
+      <div class="step-pill" id="pill5">💬 Chat</div>
+    </div>
+  </div>
+
+  <!-- STEP 0: MOOD -->
+  <div class="section-card active" id="step0">
+    <div class="card-header">
+      <div class="card-icon icon-coral">😊</div>
+      <h2>How are you feeling right now?</h2>
+    </div>
+    <p class="card-desc">Pick the mood that best describes how you feel at this moment. There's no wrong answer.</p>
+
+    <div class="mood-grid">
+      <div class="mood-btn" onclick="selectMood(this, 'Great')">
+        <span class="mood-emoji">😊</span>
+        <span class="mood-label">Great</span>
+      </div>
+      <div class="mood-btn" onclick="selectMood(this, 'Okay')">
+        <span class="mood-emoji">😐</span>
+        <span class="mood-label">Okay</span>
+      </div>
+      <div class="mood-btn" onclick="selectMood(this, 'Sad')">
+        <span class="mood-emoji">😢</span>
+        <span class="mood-label">Sad</span>
+      </div>
+      <div class="mood-btn" onclick="selectMood(this, 'Anxious')">
+        <span class="mood-emoji">😰</span>
+        <span class="mood-label">Anxious</span>
+      </div>
+      <div class="mood-btn" onclick="selectMood(this, 'Angry')">
+        <span class="mood-emoji">😤</span>
+        <span class="mood-label">Angry</span>
+      </div>
+      <div class="mood-btn" onclick="selectMood(this, 'Tired')">
+        <span class="mood-emoji">😴</span>
+        <span class="mood-label">Tired</span>
+      </div>
+      <div class="mood-btn" onclick="selectMood(this, 'Hopeful')">
+        <span class="mood-emoji">🌟</span>
+        <span class="mood-label">Hopeful</span>
+      </div>
+      <div class="mood-btn" onclick="selectMood(this, 'Overwhelmed')">
+        <span class="mood-emoji">🤯</span>
+        <span class="mood-label">Overwhelmed</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="nextStep(1)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: PHQ-9 -->
+  <div class="section-card" id="step1">
+    <div class="card-header">
+      <div class="card-icon icon-coral">📋</div>
+      <h2>PHQ-9 — Depression Screening</h2>
+    </div>
+    <p class="card-desc">Over the last 2 weeks, how often have you been bothered by the following? (0 = Not at all, 3 = Nearly every day)</p>
+    <div id="phq9Questions"></div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="nextStep(0)">← Back</button>
+      <button class="btn-primary" onclick="nextStep(2)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: GAD-7 -->
+  <div class="section-card" id="step2">
+    <div class="card-header">
+      <div class="card-icon icon-teal">😰</div>
+      <h2>GAD-7 — Anxiety Screening</h2>
+    </div>
+    <p class="card-desc">Over the last 2 weeks, how often have you been bothered by the following? (0 = Not at all, 3 = Nearly every day)</p>
+    <div id="gad7Questions"></div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="nextStep(1)">← Back</button>
+      <button class="btn-primary" onclick="nextStep(3)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: PSS -->
+  <div class="section-card" id="step3">
+    <div class="card-header">
+      <div class="card-icon icon-purple">🧠</div>
+      <h2>PSS — Stress Screening</h2>
+    </div>
+    <p class="card-desc">In the last month, how often have you felt the following? (0 = Never, 4 = Very often)</p>
+    <div id="pssQuestions"></div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="nextStep(2)">← Back</button>
+      <button class="btn-primary" onclick="nextStep(4)">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: SLEEP -->
+  <div class="section-card" id="step4">
+    <div class="card-header">
+      <div class="card-icon icon-blue">😴</div>
+      <h2>Sleep Quality Screening</h2>
+    </div>
+    <p class="card-desc">Answer honestly about your recent sleep patterns. (0 = Not at all, 3 = Very much)</p>
+    <div id="sleepQuestions"></div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="nextStep(3)">← Back</button>
+      <button class="btn-primary" onclick="showResults()">See My Results →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: RESULTS + CHAT -->
+  <div class="section-card" id="step5">
+    <div class="card-header">
+      <div class="card-icon icon-coral">💙</div>
+      <h2>Your Results & Support</h2>
+    </div>
+    <p class="card-desc">Here's a summary of your screening results. MindBridge is ready to support you.</p>
+
+    <!-- Results Grid -->
+    <div class="all-results" id="allResults"></div>
+
+    <!-- Chat Section -->
+    <div style="border-top: 1px solid #f0f0f0; padding-top: 24px;">
+
+      <!-- Tab Switcher -->
+      <div style="display:flex;gap:10px;margin-bottom:18px">
+        <button id="tabAI" onclick="switchChatTab('ai')" style="
+          flex:1;padding:10px;border-radius:12px;border:2px solid var(--coral);
+          background:var(--coral);color:white;font-size:0.88rem;font-weight:700;
+          cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s">
+          🤖 AI Support Chat
+        </button>
+        <button id="tabCounselor" onclick="switchChatTab('counselor')" style="
+          flex:1;padding:10px;border-radius:12px;border:2px solid var(--navy);
+          background:white;color:var(--navy);font-size:0.88rem;font-weight:700;
+          cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;position:relative">
+          👨‍⚕️ Counselor Chat
+          <span id="counselorUnreadBadge" style="display:none;position:absolute;top:-6px;right:-6px;background:var(--coral);color:white;border-radius:50%;width:18px;height:18px;font-size:0.65rem;font-weight:700;line-height:18px;text-align:center">!</span>
+        </button>
+      </div>
+
+      <!-- AI Chat Tab -->
+      <div id="aiChatTab">
+        <div class="chat-top">
+          <div>
+            <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--navy);margin-bottom:4px;">Talk to MindBridge 💙</h3>
+            <p style="font-size:0.85rem;color:var(--text-mid);">Your safe space — completely private</p>
+          </div>
+          <div class="chat-status">
+            <div class="online-dot"></div>
+            Always here
+          </div>
+        </div>
+        <div class="quick-topics">
+          <button class="topic-btn" onclick="quickTopic(`I am feeling stressed about my studies`)">📚 Study Stress</button>
+          <button class="topic-btn" onclick="quickTopic(`I am feeling very anxious`)">😰 Anxiety</button>
+          <button class="topic-btn" onclick="quickTopic(`I am having trouble sleeping`)">😴 Sleep Issues</button>
+          <button class="topic-btn" onclick="quickTopic(`I feel very lonely and isolated`)">💔 Loneliness</button>
+          <button class="topic-btn" onclick="quickTopic(`I am feeling burnt out and exhausted`)">🔥 Burnout</button>
+        </div>
+        <div class="messages-area" id="messagesArea"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Tell me how you're feeling..." />
+          <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+
+      <!-- Counselor Chat Tab -->
+      <div id="counselorChatTab" style="display:none">
+        <div class="chat-top">
+          <div>
+            <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--navy);margin-bottom:4px;">👨‍⚕️ Your Counselor</h3>
+            <p style="font-size:0.85rem;color:var(--text-mid);">Direct messaging with your assigned counselor</p>
+          </div>
+          <div class="chat-status" style="background:#e8f5e9">
+            <div class="online-dot" style="background:#22c55e"></div>
+            <span style="color:#16a34a">Online</span>
+          </div>
+        </div>
+        <div class="messages-area" id="counselorMessagesArea" style="min-height:200px">
+          <div id="counselorEmptyMsg" style="text-align:center;color:var(--text-mid);font-size:0.85rem;padding:40px 20px">
+            👨‍⚕️ No messages yet from your counselor.<br/>
+            <span style="font-size:0.78rem">Your counselor will reach out if needed. You can also send them a message!</span>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="counselorInput" placeholder="Message your counselor..." onkeydown="if(event.key==='Enter') replyToConsultant()"/>
+          <button class="send-btn" onclick="replyToConsultant()">➤</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── DATA ──────────────────────────────────────────────────
+
+  const PHQ9 = [
+    "Little interest or pleasure in doing things",
+    "Feeling down, depressed, or hopeless",
+    "Trouble falling or staying asleep, or sleeping too much",
+    "Feeling tired or having little energy",
+    "Poor appetite or overeating",
+    "Feeling bad about yourself — or that you are a failure",
+    "Trouble concentrating on things, such as studies",
+    "Moving or speaking slowly, or being restless",
+    "Thoughts that you would be better off dead or hurting yourself"
+  ];
+
+  const GAD7 = [
+    "Feeling nervous, anxious, or on edge",
+    "Not being able to stop or control worrying",
+    "Worrying too much about different things",
+    "Trouble relaxing",
+    "Being so restless that it is hard to sit still",
+    "Becoming easily annoyed or irritable",
+    "Feeling afraid as if something awful might happen"
+  ];
+
+  const PSS = [
+    "Been upset because of something that happened unexpectedly",
+    "Felt unable to control the important things in your life",
+    "Felt nervous and stressed",
+    "Felt difficulties were piling up so high that you could not overcome them",
+    "Been able to control irritations in your life",
+    "Felt that things were going your way",
+    "Been able to control the way you spend your time",
+    "Felt on top of things"
+  ];
+
+  const SLEEP = [
+    "Had difficulty falling asleep at night",
+    "Woken up multiple times during the night",
+    "Felt unrefreshed after sleeping",
+    "Had racing thoughts that kept you awake",
+    "Slept less than 6 hours on most nights",
+    "Felt very sleepy during the day"
+  ];
+
+  const PHQ9_OPTIONS = ["Not at all", "Several days", "More than half", "Nearly every day"];
+  const PSS_OPTIONS = ["Never", "Almost never", "Sometimes", "Fairly often", "Very often"];
+  const SLEEP_OPTIONS = ["Not at all", "Several days", "More than half", "Nearly every day"];
+
+  // ── STATE ─────────────────────────────────────────────────
+
+  let selectedMood = "";
+  let scores = { phq9: 0, gad7: 0, pss: 0, sleep: 0 };
+  let severities = {};
+  let chatHistory = [];
+  let currentStep = 0;
+
+  // ── RENDER QUESTIONS ──────────────────────────────────────
+
+  function renderQuestions(containerId, questions, options, prefix) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = questions.map((q, i) => `
+      <div class="question-block">
+        <p class="question-text">${i + 1}. ${q}</p>
+        <div class="options-grid" style="grid-template-columns: repeat(${options.length}, 1fr)">
+          ${options.map((opt, j) => `
+            <button class="option-btn" onclick="selectOption(this, '${prefix}', ${i}, ${j})">
+              <span class="option-num">${j}</span>${opt}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  renderQuestions('phq9Questions', PHQ9, PHQ9_OPTIONS, 'phq9');
+  renderQuestions('gad7Questions', GAD7, PHQ9_OPTIONS, 'gad7');
+  renderQuestions('pssQuestions', PSS, PSS_OPTIONS, 'pss');
+  renderQuestions('sleepQuestions', SLEEP, SLEEP_OPTIONS, 'sleep');
+
+  // ── SELECT OPTION ─────────────────────────────────────────
+
+  function selectOption(btn, prefix, qIndex, value) {
+    const siblings = btn.parentElement.querySelectorAll('.option-btn');
+    siblings.forEach(s => s.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  function selectMood(btn, mood) {
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedMood = mood;
+  }
+
+  // ── CALCULATE SCORES ──────────────────────────────────────
+
+  function calcScore(prefix, count) {
+    let total = 0;
+    for (let i = 0; i < count; i++) {
+      const selected = document.querySelector(`[onclick*="'${prefix}', ${i},"]`)?.parentElement?.querySelector('.selected');
+      if (selected) {
+        const val = parseInt(selected.querySelector('.option-num').textContent);
+        total += val;
+      }
+    }
+    return total;
+  }
+
+  function getSeverity(score, type) {
+    if (type === 'phq9') {
+      if (score <= 9) return { level: 'Mild', emoji: '🟢', cls: 'result-mild', color: '#16a34a' };
+      if (score <= 19) return { level: 'Moderate', emoji: '🟡', cls: 'result-moderate', color: '#d97706' };
+      return { level: 'Severe', emoji: '🔴', cls: 'result-severe', color: '#dc2626' };
+    }
+    if (type === 'gad7') {
+      if (score <= 9) return { level: 'Mild', emoji: '🟢', cls: 'result-mild', color: '#16a34a' };
+      if (score <= 14) return { level: 'Moderate', emoji: '🟡', cls: 'result-moderate', color: '#d97706' };
+      return { level: 'Severe', emoji: '🔴', cls: 'result-severe', color: '#dc2626' };
+    }
+    if (type === 'pss') {
+      if (score <= 13) return { level: 'Low', emoji: '🟢', cls: 'result-mild', color: '#16a34a' };
+      if (score <= 26) return { level: 'Moderate', emoji: '🟡', cls: 'result-moderate', color: '#d97706' };
+      return { level: 'High', emoji: '🔴', cls: 'result-severe', color: '#dc2626' };
+    }
+    if (type === 'sleep') {
+      if (score <= 6) return { level: 'Good', emoji: '🟢', cls: 'result-mild', color: '#16a34a' };
+      if (score <= 12) return { level: 'Fair', emoji: '🟡', cls: 'result-moderate', color: '#d97706' };
+      return { level: 'Poor', emoji: '🔴', cls: 'result-severe', color: '#dc2626' };
+    }
+  }
+
+  // ── PROGRESS ──────────────────────────────────────────────
+
+  function updateProgress(step) {
+    currentStep = step;
+    const total = 6;
+    const pct = (step / (total - 1)) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `Step ${step + 1} of ${total}`;
+
+    for (let i = 0; i < total; i++) {
+      const pill = document.getElementById('pill' + i);
+      pill.classList.remove('active', 'done');
+      if (i < step) pill.classList.add('done');
+      else if (i === step) pill.classList.add('active');
+    }
+  }
+
+  // ── NAVIGATION ────────────────────────────────────────────
+
+  function nextStep(step) {
+    document.querySelectorAll('.section-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('step' + step).classList.add('active');
+    updateProgress(step);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── SHOW RESULTS ──────────────────────────────────────────
+
+  function showResults() {
+    scores.phq9 = calcScore('phq9', PHQ9.length);
+    scores.gad7 = calcScore('gad7', GAD7.length);
+    scores.pss = calcScore('pss', PSS.length);
+    scores.sleep = calcScore('sleep', SLEEP.length);
+
+    severities.phq9 = getSeverity(scores.phq9, 'phq9');
+    severities.gad7 = getSeverity(scores.gad7, 'gad7');
+    severities.pss = getSeverity(scores.pss, 'pss');
+    severities.sleep = getSeverity(scores.sleep, 'sleep');
+
+    const resultsHTML = `
+      <div class="mini-result ${severities.phq9.cls}">
+        <span class="mini-result-icon">📋</span>
+        <div class="mini-result-info">
+          <strong>Depression (PHQ-9)</strong>
+          <span style="color:${severities.phq9.color}">${severities.phq9.emoji} ${severities.phq9.level} — Score: ${scores.phq9}/27</span>
+        </div>
+      </div>
+      <div class="mini-result ${severities.gad7.cls}">
+        <span class="mini-result-icon">😰</span>
+        <div class="mini-result-info">
+          <strong>Anxiety (GAD-7)</strong>
+          <span style="color:${severities.gad7.color}">${severities.gad7.emoji} ${severities.gad7.level} — Score: ${scores.gad7}/21</span>
+        </div>
+      </div>
+      <div class="mini-result ${severities.pss.cls}">
+        <span class="mini-result-icon">🧠</span>
+        <div class="mini-result-info">
+          <strong>Stress (PSS)</strong>
+          <span style="color:${severities.pss.color}">${severities.pss.emoji} ${severities.pss.level} — Score: ${scores.pss}/40</span>
+        </div>
+      </div>
+      <div class="mini-result ${severities.sleep.cls}">
+        <span class="mini-result-icon">😴</span>
+        <div class="mini-result-info">
+          <strong>Sleep Quality</strong>
+          <span style="color:${severities.sleep.color}">${severities.sleep.emoji} ${severities.sleep.level} — Score: ${scores.sleep}/18</span>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('allResults').innerHTML = resultsHTML;
+
+    nextStep(5);
+
+    // ── Save screening to MongoDB ──
+    const overallSeverity = [severities.phq9.level, severities.gad7.level, severities.pss.level, severities.sleep.level].includes('Severe') ? 'Severe' :
+      [severities.phq9.level, severities.gad7.level, severities.pss.level, severities.sleep.level].includes('Moderate') ? 'Moderate' : 'Mild';
+
+    fetch('http://localhost:8000/screening', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        student_name: verifiedStudentName,
+        student_email: verifiedStudentEmail,
+        mood: selectedMood || 'Not specified',
+        phq9_score: scores.phq9,
+        phq9_severity: severities.phq9.level,
+        gad7_score: scores.gad7,
+        gad7_severity: severities.gad7.level,
+        pss_score: scores.pss,
+        pss_severity: severities.pss.level,
+        sleep_score: scores.sleep,
+        sleep_severity: severities.sleep.level,
+        overall_severity: overallSeverity
+      })
+    }).then(r => r.json())
+      .then(d => console.log('✅ Screening saved to MongoDB:', d))
+      .catch(e => console.log('⚠️ Could not save screening:', e));
+
+    // Auto send results to chatbot with student info
+    const summaryMsg = `I just completed my mental health screening. My results are:
+- Depression (PHQ-9): ${severities.phq9.level} (${scores.phq9}/27)
+- Anxiety (GAD-7): ${severities.gad7.level} (${scores.gad7}/21)
+- Stress (PSS): ${severities.pss.level} (${scores.pss}/40)
+- Sleep Quality: ${severities.sleep.level} (${scores.sleep}/18)
+- Current mood: ${selectedMood || 'Not specified'}
+
+Please give me personalized support based on these results.`;
+
+    setTimeout(() => sendToBot(summaryMsg), 800);
+  }
+
+  // ── CHAT ──────────────────────────────────────────────────
+
+  function getTime() {
+    const now = new Date();
+    return now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+  }
+
+  function addMessage(text, role) {
+    const area = document.getElementById('messagesArea');
+    const div = document.createElement('div');
+    div.className = `msg msg-${role}`;
+    div.innerHTML = `${text}<span class="msg-time">${getTime()}</span>`;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function showTyping() {
+    const area = document.getElementById('messagesArea');
+    const div = document.createElement('div');
+    div.className = 'typing-indicator';
+    div.id = 'typingIndicator';
+    div.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function removeTyping() {
+    const t = document.getElementById('typingIndicator');
+    if (t) t.remove();
+  }
+
+  async function sendToBot(message) {
+    chatHistory.push({ role: 'user', content: message });
+    showTyping();
+
+    try {
+      const res = await fetch('http://localhost:8000/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message,
+          session_id: sessionId,
+          student_email: verifiedStudentEmail,
+          student_name: verifiedStudentName
+        })
+      });
+      const data = await res.json();
+      removeTyping();
+      addMessage(data.response, 'bot');
+      chatHistory.push({ role: 'assistant', content: data.response });
+    } catch (e) {
+      removeTyping();
+      addMessage("I'm here for you 💙 Please make sure the backend is running!", 'bot');
+    }
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage(text, 'user');
+    input.value = '';
+    sendToBot(text);
+  }
+
+  function quickTopic(topic) {
+    addMessage(topic, 'user');
+    sendToBot(topic);
+  }
+
+  document.getElementById('chatInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') sendMessage();
+  });
+
+  // ── STUDENT VERIFICATION ─────────────────────────────────
+
+  let generatedOTP = '';
+  let voiceVerified = false;
+  let voiceAttempts = 0;
+  let verifiedStudentName = '';
+  let verifiedStudentEmail = '';
+  let sessionId = 'student_' + Date.now();
+
+  const VOICE_PHRASES = [
+    "I am a student seeking mental health support",
+    "MindBridge is my safe space to talk",
+    "I agree to use this platform responsibly",
+    "I am here to take care of my mental health"
+  ];
+
+  function vstep(step) {
+    ['vstep1','vstep2','vstep3'].forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById('vstep' + step).style.display = 'block';
+
+    // Update dots
+    for (let i = 0; i < 3; i++) {
+      const dot = document.getElementById('vdot' + i);
+      const line = i < 2 ? document.getElementById('vline' + i) : null;
+      if (i < step - 1) {
+        dot.style.background = '#16a34a'; dot.style.color = 'white'; dot.textContent = '✓';
+        if (line) line.style.background = '#16a34a';
+      } else if (i === step - 1) {
+        dot.style.background = 'var(--navy)'; dot.style.color = 'white'; dot.textContent = i + 1;
+      } else {
+        dot.style.background = '#f0f0f0'; dot.style.color = 'var(--text-mid)'; dot.textContent = i + 1;
+        if (line) line.style.background = '#f0f0f0';
+      }
+    }
+  }
+
+  function sendOTP() {
+    const email = document.getElementById('studentEmail').value.trim();
+    const name = document.getElementById('studentName').value.trim();
+
+    const validCITEmail = /^\d{16}@cit\.edu\.in$/.test(email);
+    if (!validCITEmail || !name) {
+      document.getElementById('verr1').style.display = 'block';
+      return;
+    }
+    document.getElementById('verr1').style.display = 'none';
+
+    verifiedStudentName = name;
+    verifiedStudentEmail = email;
+
+    // Generate and show demo OTP
+    generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+    document.getElementById('otpSentMsg').textContent = `OTP sent to ${email}`;
+    document.getElementById('otpHint').textContent = `Demo OTP: ${generatedOTP}`;
+
+    vstep(2);
+  }
+
+  function verifyOTP() {
+    const boxes = document.querySelectorAll('.otp-box');
+    const entered = Array.from(boxes).map(b => b.value).join('');
+    if (entered !== generatedOTP) {
+      document.getElementById('verr2').style.display = 'block';
+      boxes.forEach(b => { b.value = ''; b.style.borderColor = 'var(--coral)'; });
+      boxes[0].focus();
+      return;
+    }
+    document.getElementById('verr2').style.display = 'none';
+    const phrase = VOICE_PHRASES[Math.floor(Math.random() * VOICE_PHRASES.length)];
+    document.getElementById('voicePhrase').textContent = '"' + phrase + '"';
+    vstep(3);
+  }
+
+  function otpNext(input, index) {
+    if (input.value.length === 1 && index < 5) {
+      document.querySelectorAll('.otp-box')[index + 1].focus();
+    }
+  }
+
+  function startVoice() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      document.getElementById('verr3').textContent = '⚠️ Voice recognition not supported in this browser. Please use Chrome.';
+      document.getElementById('verr3').style.display = 'block';
+      // Allow skip for demo
+      document.getElementById('voiceNextBtn').style.display = 'block';
+      document.getElementById('voiceNextBtn').textContent = 'Continue without voice (Demo) →';
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-IN';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    const micBtn = document.getElementById('micBtn');
+    const micStatus = document.getElementById('micStatus');
+
+    micBtn.style.animation = 'pulse 1s infinite';
+    micBtn.textContent = '⏺️';
+    micStatus.textContent = 'Listening... speak now';
+    micStatus.style.color = 'var(--coral)';
+
+    recognition.onresult = function(event) {
+      const spoken = event.results[0][0].transcript.toLowerCase().trim();
+      const phrase = document.getElementById('voicePhrase').textContent.replace(/"/g,'').toLowerCase().trim();
+      micBtn.style.animation = '';
+      micBtn.textContent = '🎤';
+
+      const resultDiv = document.getElementById('voiceResult');
+      resultDiv.style.display = 'block';
+
+      // Check similarity (at least 50% words match)
+      const phraseWords = phrase.split(' ');
+      const spokenWords = spoken.split(' ');
+      const matchCount = phraseWords.filter(w => spokenWords.includes(w)).length;
+      const matchPercent = matchCount / phraseWords.length;
+
+      if (matchPercent >= 0.5) {
+        voiceVerified = true;
+        resultDiv.style.background = '#f0fdf4';
+        resultDiv.style.border = '1px solid #86efac';
+        resultDiv.innerHTML = '✅ <strong style="color:#16a34a">Voice verified!</strong><br/><span style="font-size:0.8rem;color:#16a34a">We heard: "' + spoken + '"</span>';
+        micStatus.textContent = 'Verification successful!';
+        micStatus.style.color = '#16a34a';
+        document.getElementById('voiceNextBtn').style.display = 'block';
+      } else {
+        voiceAttempts++;
+        resultDiv.style.background = '#fef2f2';
+        resultDiv.style.border = '1px solid #fca5a5';
+        resultDiv.innerHTML = '❌ <strong style="color:var(--coral)">Didn\'t match.</strong><br/><span style="font-size:0.8rem;color:var(--coral)">We heard: "' + spoken + '"</span>';
+        micStatus.textContent = 'Try again (' + (3 - voiceAttempts) + ' attempts left)';
+        micStatus.style.color = 'var(--coral)';
+
+        if (voiceAttempts >= 3) {
+          document.getElementById('verr3').textContent = '⚠️ Too many failed attempts. Please try refreshing.';
+          document.getElementById('verr3').style.display = 'block';
+          document.getElementById('micBtn').disabled = true;
+        }
+      }
+    };
+
+    recognition.onerror = function() {
+      micBtn.style.animation = '';
+      micBtn.textContent = '🎤';
+      micStatus.textContent = 'Could not hear you. Try again.';
+      micStatus.style.color = 'var(--coral)';
+    };
+
+    recognition.start();
+  }
+
+  // ── CHAT TAB SWITCHER ─────────────────────────────────────
+  function switchChatTab(tab) {
+    if (tab === 'ai') {
+      document.getElementById('aiChatTab').style.display = 'block';
+      document.getElementById('counselorChatTab').style.display = 'none';
+      document.getElementById('tabAI').style.background = 'var(--coral)';
+      document.getElementById('tabAI').style.color = 'white';
+      document.getElementById('tabCounselor').style.background = 'white';
+      document.getElementById('tabCounselor').style.color = 'var(--navy)';
+    } else {
+      document.getElementById('aiChatTab').style.display = 'none';
+      document.getElementById('counselorChatTab').style.display = 'block';
+      document.getElementById('tabCounselor').style.background = 'var(--navy)';
+      document.getElementById('tabCounselor').style.color = 'white';
+      document.getElementById('tabAI').style.background = 'white';
+      document.getElementById('tabAI').style.color = 'var(--coral)';
+      // Clear unread badge
+      document.getElementById('counselorUnreadBadge').style.display = 'none';
+      loadCounselorMessages();
+    }
+  }
+
+  // ── COUNSELOR MESSAGES ────────────────────────────────────
+  async function loadCounselorMessages() {
+    if (!verifiedStudentEmail) return;
+    try {
+      const res = await fetch(`http://localhost:8000/direct-messages/${verifiedStudentEmail}`);
+      const data = await res.json();
+      const area = document.getElementById('counselorMessagesArea');
+      if (!data.messages || data.messages.length === 0) {
+        area.innerHTML = `<div id="counselorEmptyMsg" style="text-align:center;color:var(--text-mid);font-size:0.85rem;padding:40px 20px">
+          👨‍⚕️ No messages yet from your counselor.<br/>
+          <span style="font-size:0.78rem">Your counselor will reach out if needed. You can also send them a message!</span>
+        </div>`;
+        return;
+      }
+      area.innerHTML = data.messages.map(m => `
+        <div class="msg ${m.from_role === 'student' ? 'msg-user' : 'msg-bot'}" style="margin-bottom:10px">
+          <span style="font-size:0.7rem;opacity:0.65;display:block;margin-bottom:3px">
+            ${m.from_role === 'student' ? '🎓 You' : '👨‍⚕️ Counselor'}
+          </span>
+          ${m.message}
+          <span class="msg-time">${m.timestamp}</span>
+        </div>
+      `).join('');
+      area.scrollTop = area.scrollHeight;
+    } catch(e) { console.log('Could not load counselor messages'); }
+  }
+
+  async function pollConsultantMessages() {
+    if (!verifiedStudentEmail) return;
+    try {
+      const res = await fetch(`http://localhost:8000/direct-messages/${verifiedStudentEmail}`);
+      const data = await res.json();
+      const unread = (data.messages || []).filter(m => m.from_role === 'consultant' && !m.read);
+      // Show badge if there are unread messages and counselor tab is not active
+      if (unread.length > 0 && document.getElementById('counselorChatTab').style.display === 'none') {
+        document.getElementById('counselorUnreadBadge').style.display = 'block';
+      }
+      // If counselor tab is open, refresh messages
+      if (document.getElementById('counselorChatTab').style.display !== 'none') {
+        loadCounselorMessages();
+      }
+    } catch(e) {}
+  }
+
+  async function replyToConsultant() {
+    const input = document.getElementById('counselorInput');
+    const text = input.value.trim();
+    if (!text || !verifiedStudentEmail) return;
+    input.value = '';
+
+    // Optimistically show message
+    const area = document.getElementById('counselorMessagesArea');
+    const emptyMsg = document.getElementById('counselorEmptyMsg');
+    if (emptyMsg) emptyMsg.remove();
+    const div = document.createElement('div');
+    div.className = 'msg msg-user';
+    div.style.marginBottom = '10px';
+    div.innerHTML = `<span style="font-size:0.7rem;opacity:0.65;display:block;margin-bottom:3px">🎓 You</span>${text}<span class="msg-time">Just now</span>`;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+
+    try {
+      await fetch('http://localhost:8000/direct-message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from_role: 'student',
+          from_name: verifiedStudentName,
+          to_email: verifiedStudentEmail,
+          message: text
+        })
+      });
+    } catch(e) { console.log('Could not send message'); }
+  }
+
+  function startConsultantPolling() {
+    pollConsultantMessages();
+    setInterval(pollConsultantMessages, 5000);
+  }
+
+  function completeVerification() {
+    document.getElementById('verifyScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('progressWrap').style.display = 'block';
+    showStep(1);
+    startConsultantPolling();
+  }
+
+</script>
+</body>
+</html>

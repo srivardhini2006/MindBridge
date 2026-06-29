@@ -1,0 +1,973 @@
+code<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MindBridge — Your Mental Wellness Companion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream: #fdf6f0; --blush: #f9e8e0; --peach: #f4a97f;
+      --coral: #e8735a; --teal: #3d9b8f; --teal-light: #6dbfb3;
+      --navy: #1a2b4a; --lavender: #ede8f9; --purple: #7c3aed;
+      --text-dark: #1a1a2e; --text-mid: #4a5568;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--text-dark); overflow-x:hidden; }
+
+    /* Animated gradient background */
+    body::before {
+      content:''; position:fixed; inset:0; z-index:-2;
+      background:linear-gradient(-45deg,#fdf6f0,#f9ede8,#ede8f9,#e4f4f2);
+      background-size:400% 400%; animation:gradShift 16s ease infinite;
+    }
+    @keyframes gradShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+    /* Floating orbs */
+    .orb { position:fixed; border-radius:50%; filter:blur(80px); pointer-events:none; z-index:-1; animation:orbFloat ease-in-out infinite; }
+    @keyframes orbFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-30px) scale(1.05)} }
+
+    /* ── NAVBAR ── */
+    nav {
+      position:fixed; top:14px; left:50%; transform:translateX(-50%);
+      z-index:200; width:calc(100% - 80px); max-width:1160px;
+      display:flex; justify-content:space-between; align-items:center;
+      padding:12px 24px;
+      background:rgba(255,255,255,0.75); backdrop-filter:blur(24px);
+      border:1px solid rgba(255,255,255,0.9); border-radius:18px;
+      box-shadow:0 8px 32px rgba(26,43,74,0.09);
+    }
+    .logo { display:flex; align-items:center; gap:10px; font-family:'Playfair Display',serif; font-size:1.22rem; font-weight:900; color:var(--navy); text-decoration:none; }
+    .logo-icon { width:33px; height:33px; background:linear-gradient(135deg,var(--coral),var(--peach)); border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:0.9rem; box-shadow:0 4px 10px rgba(232,115,90,0.3); }
+    .nav-links { display:flex; list-style:none; align-items:center; gap:4px; }
+    .nav-links a { text-decoration:none; color:var(--text-mid); font-weight:500; font-size:0.87rem; padding:7px 13px; border-radius:9px; transition:all 0.2s; }
+    .nav-links a:hover { background:rgba(232,115,90,0.08); color:var(--coral); }
+    .nav-pill { background:linear-gradient(135deg,var(--coral),var(--peach)) !important; color:white !important; font-weight:600 !important; box-shadow:0 4px 12px rgba(232,115,90,0.28) !important; }
+    .nav-pill:hover { transform:translateY(-2px) !important; color:white !important; }
+    .nav-ghost { border:1.5px solid rgba(26,43,74,0.14) !important; }
+    .nav-ghost:hover { border-color:var(--coral) !important; color:var(--coral) !important; background:transparent !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height:100vh;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      align-items:center;
+      gap:60px;
+      padding:110px 80px 80px;
+      max-width:1280px;
+      margin:0 auto;
+      position:relative;
+      z-index:1;
+    }
+
+    .hero-left { display:flex; flex-direction:column; }
+
+
+
+    .hero h1 {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(2.8rem,5vw,4.6rem);
+      font-weight:900; line-height:1.1;
+      color:var(--navy);
+      margin-bottom:20px;
+      animation:fadeUp 0.8s ease 0.1s both;
+      letter-spacing:-1.5px;
+    }
+
+    .hero h1 em {
+      font-style:italic;
+      background:linear-gradient(135deg,var(--coral),var(--peach),#f9c784);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+
+    .hero-desc {
+      font-size:1.05rem; color:var(--text-mid); line-height:1.75;
+      margin-bottom:36px; max-width:460px;
+      animation:fadeUp 0.8s ease 0.2s both;
+    }
+
+    .hero-btns {
+      display:flex; gap:12px; flex-wrap:wrap;
+      animation:fadeUp 0.8s ease 0.3s both;
+    }
+
+    .btn-hero-primary {
+      display:flex; align-items:center; gap:10px;
+      background:linear-gradient(135deg,var(--coral),var(--peach));
+      color:white; text-decoration:none;
+      padding:15px 28px; border-radius:16px;
+      font-weight:700; font-size:0.97rem;
+      box-shadow:0 8px 24px rgba(232,115,90,0.38);
+      transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.3s;
+    }
+    .btn-hero-primary:hover { transform:translateY(-4px) scale(1.02); box-shadow:0 14px 32px rgba(232,115,90,0.5); }
+
+    .btn-hero-secondary {
+      display:flex; align-items:center; gap:10px;
+      background:linear-gradient(135deg,var(--navy),#2d4a7a);
+      color:white; text-decoration:none;
+      padding:15px 28px; border-radius:16px;
+      font-weight:700; font-size:0.97rem;
+      box-shadow:0 8px 24px rgba(26,43,74,0.25);
+      transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.3s;
+    }
+    .btn-hero-secondary:hover { transform:translateY(-4px) scale(1.02); box-shadow:0 14px 32px rgba(26,43,74,0.4); }
+
+    .btn-icon { width:32px; height:32px; background:rgba(255,255,255,0.2); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+
+    .hero-trust {
+      display:flex; align-items:center; gap:12px;
+      margin-top:28px;
+      animation:fadeUp 0.8s ease 0.4s both;
+    }
+
+    .trust-avatars { display:flex; }
+    .trust-avatar { width:30px; height:30px; border-radius:50%; border:2px solid white; margin-left:-8px; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; color:white; }
+    .trust-avatar:first-child { margin-left:0; }
+
+    .trust-text strong { display:block; font-size:0.85rem; color:var(--navy); font-weight:700; }
+    .trust-text span { font-size:0.75rem; color:var(--text-mid); }
+
+    /* ── HERO RIGHT ── */
+    .hero-right {
+      position:relative;
+      animation:fadeUp 0.9s ease 0.3s both;
+    }
+
+    .hero-card-main {
+      background:rgba(255,255,255,0.72);
+      backdrop-filter:blur(24px);
+      border:1px solid rgba(255,255,255,0.85);
+      border-radius:28px;
+      padding:28px;
+      box-shadow:0 24px 60px rgba(26,43,74,0.12);
+      transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .hero-card-main:hover { transform:translateY(-8px) rotateX(2deg); }
+
+    .card-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid rgba(232,115,90,0.1); }
+    .card-avatar-wrap { position:relative; }
+    .card-avatar { width:42px; height:42px; background:linear-gradient(135deg,var(--coral),var(--peach)); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+    .card-online { width:10px; height:10px; background:#4ade80; border-radius:50%; border:2px solid white; position:absolute; bottom:-1px; right:-1px; animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .card-info strong { font-size:0.92rem; color:var(--navy); display:block; }
+    .card-info span { font-size:0.74rem; color:var(--teal); font-weight:600; }
+
+    .chat-msgs { display:flex; flex-direction:column; gap:10px; }
+    .cmsg { padding:10px 14px; border-radius:16px; font-size:0.84rem; line-height:1.55; max-width:85%; }
+    .cmsg-bot { background:var(--blush); color:var(--text-dark); border-bottom-left-radius:4px; align-self:flex-start; }
+    .cmsg-user { background:linear-gradient(135deg,var(--coral),var(--peach)); color:white; border-bottom-right-radius:4px; align-self:flex-end; }
+
+    /* Floating mini cards */
+    .float-card {
+      position:absolute;
+      background:rgba(255,255,255,0.82);
+      backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,0.9);
+      border-radius:16px;
+      padding:12px 16px;
+      box-shadow:0 12px 30px rgba(26,43,74,0.1);
+      animation:floatCard ease-in-out infinite;
+    }
+    @keyframes floatCard { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+    .float-card-1 { top:-30px; right:-20px; animation-duration:4s; }
+    .float-card-2 { bottom:-24px; left:-24px; animation-duration:5s; animation-delay:1s; }
+    .float-card-3 { top:40%; right:-60px; animation-duration:6s; animation-delay:2s; }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      background:var(--navy);
+      padding:36px 80px;
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:0;
+      position:relative; z-index:1;
+    }
+
+    .stat-item {
+      text-align:center;
+      padding:0 20px;
+      border-right:1px solid rgba(255,255,255,0.1);
+    }
+    .stat-item:last-child { border-right:none; }
+
+    .stat-num {
+      font-family:'Playfair Display',serif;
+      font-size:2.8rem; font-weight:900;
+      background:linear-gradient(135deg,var(--coral),var(--peach));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      line-height:1; margin-bottom:6px;
+    }
+    .stat-lbl { font-size:0.84rem; color:rgba(255,255,255,0.6); font-weight:500; }
+
+    /* ── FEATURES SECTION ── */
+    .features-section {
+      padding:100px 80px;
+      max-width:1280px; margin:0 auto;
+      position:relative; z-index:1;
+    }
+
+    .section-eyebrow { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:2.5px; color:var(--coral); margin-bottom:14px; }
+
+    .section-heading {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(2rem,3.5vw,3rem); font-weight:900;
+      color:var(--navy); line-height:1.15; margin-bottom:60px;
+      max-width:480px;
+    }
+
+    /* Asymmetric features layout */
+    .features-layout {
+      display:grid;
+      grid-template-columns:1.4fr 1fr;
+      grid-template-rows:auto auto;
+      gap:20px;
+    }
+
+    .feat-card {
+      border-radius:24px; padding:36px;
+      position:relative; overflow:hidden;
+      transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.4s;
+    }
+    .feat-card:hover { transform:translateY(-8px); }
+
+    .feat-glass {
+      background:rgba(255,255,255,0.62);
+      backdrop-filter:blur(20px);
+      border:1px solid rgba(255,255,255,0.82);
+      box-shadow:0 8px 30px rgba(26,43,74,0.07);
+    }
+    .feat-glass:hover { box-shadow:0 20px 50px rgba(26,43,74,0.12); }
+
+    .feat-dark {
+      background:linear-gradient(135deg,var(--navy),#243d6a);
+      border:1px solid rgba(255,255,255,0.08);
+      box-shadow:0 8px 30px rgba(26,43,74,0.22);
+    }
+    .feat-dark:hover { box-shadow:0 20px 50px rgba(26,43,74,0.38); }
+
+    .feat-coral {
+      background:linear-gradient(135deg,var(--coral),var(--peach));
+      border:1px solid rgba(255,255,255,0.2);
+      box-shadow:0 8px 30px rgba(232,115,90,0.28);
+    }
+    .feat-coral:hover { box-shadow:0 20px 50px rgba(232,115,90,0.44); }
+
+    .feat-teal {
+      background:linear-gradient(135deg,var(--teal),var(--teal-light));
+      border:1px solid rgba(255,255,255,0.2);
+      box-shadow:0 8px 30px rgba(61,155,143,0.28);
+    }
+    .feat-teal:hover { box-shadow:0 20px 50px rgba(61,155,143,0.44); }
+
+    .feat-span2 { grid-column:span 2; }
+
+    .feat-icon { width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin-bottom:20px; }
+    .feat-icon-light { background:rgba(255,255,255,0.22); }
+    .feat-icon-coral { background:rgba(232,115,90,0.1); }
+    .feat-icon-navy { background:rgba(26,43,74,0.06); }
+
+    .feat-tag { display:inline-block; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; padding:3px 10px; border-radius:50px; margin-bottom:10px; }
+    .tag-on-dark { background:rgba(255,255,255,0.15); color:rgba(255,255,255,0.9); }
+    .tag-on-light { background:rgba(232,115,90,0.1); color:var(--coral); }
+
+    .feat-card h3 { font-size:1.25rem; font-weight:700; margin-bottom:10px; line-height:1.3; }
+    .feat-card p { font-size:0.88rem; line-height:1.65; }
+
+    .feat-dark h3, .feat-dark p { color:rgba(255,255,255,0.92); }
+    .feat-dark p { color:rgba(255,255,255,0.65); }
+    .feat-coral h3, .feat-coral p, .feat-teal h3, .feat-teal p { color:white; }
+    .feat-coral p, .feat-teal p { color:rgba(255,255,255,0.78); }
+
+    /* Screening mini bars */
+    .mini-bars { margin-top:16px; display:flex; flex-direction:column; gap:9px; }
+    .mini-bar-row { display:flex; align-items:center; gap:10px; }
+    .mini-bar-lbl { font-size:0.72rem; color:rgba(255,255,255,0.7); width:44px; font-weight:600; }
+    .mini-bar-track { flex:1; height:5px; background:rgba(255,255,255,0.15); border-radius:50px; overflow:hidden; }
+    .mini-bar-fill { height:100%; border-radius:50px; background:rgba(255,255,255,0.65); }
+
+    /* Language pills */
+    .lang-row { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+    .lpill { padding:5px 12px; border-radius:50px; font-size:0.74rem; font-weight:600; background:rgba(255,255,255,0.18); color:white; border:1px solid rgba(255,255,255,0.22); }
+
+    /* Deco blob */
+    .dblob { position:absolute; border-radius:50%; opacity:0.12; pointer-events:none; }
+
+    /* ── HOW IT WORKS ── */
+    .how-section {
+      background:linear-gradient(135deg,var(--navy),#1e3560);
+      padding:100px 80px;
+      position:relative; z-index:1; overflow:hidden;
+    }
+
+    .how-section::before { content:''; position:absolute; width:600px; height:600px; border-radius:50%; background:rgba(255,255,255,0.03); top:-200px; right:-200px; }
+
+    .how-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+
+    .how-left .section-eyebrow { color:var(--peach); }
+    .how-left .section-heading { color:white; max-width:100%; margin-bottom:0; }
+
+    .how-steps { display:flex; flex-direction:column; gap:0; }
+
+    .how-step {
+      display:flex; gap:20px; align-items:flex-start;
+      padding:24px 0;
+      border-bottom:1px solid rgba(255,255,255,0.07);
+      position:relative;
+      transition:transform 0.2s;
+    }
+    .how-step:last-child { border-bottom:none; }
+    .how-step:hover { transform:translateX(6px); }
+
+    .how-step-num {
+      font-family:'Playfair Display',serif;
+      font-size:2.2rem; font-weight:900;
+      background:linear-gradient(135deg,var(--coral),var(--peach));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      line-height:1; flex-shrink:0; width:48px;
+    }
+
+    .how-step-body {}
+    .how-step-body strong { display:block; color:white; font-size:0.98rem; font-weight:700; margin-bottom:5px; }
+    .how-step-body p { color:rgba(255,255,255,0.55); font-size:0.85rem; line-height:1.6; }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-section {
+      padding:100px 80px;
+      max-width:1280px; margin:0 auto;
+      position:relative; z-index:1;
+    }
+
+    .testimonials-layout {
+      display:grid;
+      grid-template-columns:1.2fr 1fr 1fr;
+      gap:20px;
+      align-items:start;
+    }
+
+    .tcard {
+      border-radius:24px; padding:32px;
+      background:rgba(255,255,255,0.62);
+      backdrop-filter:blur(20px);
+      border:1px solid rgba(255,255,255,0.82);
+      box-shadow:0 8px 30px rgba(26,43,74,0.07);
+      transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.4s;
+    }
+    .tcard:hover { transform:translateY(-8px); box-shadow:0 20px 50px rgba(26,43,74,0.12); }
+
+    .tcard-featured {
+      background:linear-gradient(145deg,var(--navy),#243d6a);
+      border:1px solid rgba(255,255,255,0.08);
+      box-shadow:0 8px 30px rgba(26,43,74,0.22);
+    }
+    .tcard-featured:hover { box-shadow:0 20px 50px rgba(26,43,74,0.38); }
+
+    .stars { font-size:0.85rem; letter-spacing:2px; color:var(--peach); margin-bottom:14px; }
+    .tcard-featured .stars { color:#fbbf24; }
+
+    .tcard q { font-size:0.92rem; color:var(--text-mid); line-height:1.7; font-style:italic; display:block; margin-bottom:20px; quotes:none; }
+    .tcard-featured q { color:rgba(255,255,255,0.82); }
+
+    .tcard-author { display:flex; align-items:center; gap:10px; }
+    .tcard-av { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; color:white; font-size:0.9rem; }
+    .tcard-author strong { font-size:0.85rem; color:var(--navy); display:block; }
+    .tcard-featured .tcard-author strong { color:white; }
+    .tcard-author span { font-size:0.75rem; color:var(--text-mid); }
+    .tcard-featured .tcard-author span { color:rgba(255,255,255,0.5); }
+
+    /* ── CTA ── */
+    .cta-section {
+      padding:0 80px 100px;
+      max-width:1280px; margin:0 auto;
+      position:relative; z-index:1;
+    }
+
+    .cta-inner {
+      background:linear-gradient(135deg,var(--coral),var(--peach),#f9c784);
+      border-radius:32px; padding:64px 80px;
+      display:flex; align-items:center; justify-content:space-between; gap:40px;
+      box-shadow:0 24px 60px rgba(232,115,90,0.3);
+      position:relative; overflow:hidden;
+    }
+
+    .cta-inner::before { content:''; position:absolute; width:400px; height:400px; border-radius:50%; background:rgba(255,255,255,0.1); top:-150px; right:-100px; }
+    .cta-inner::after { content:''; position:absolute; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,0.08); bottom:-80px; left:200px; }
+
+    .cta-text { position:relative; z-index:1; }
+    .cta-text h2 { font-family:'Playfair Display',serif; font-size:2.4rem; font-weight:900; color:white; line-height:1.15; margin-bottom:12px; }
+    .cta-text p { color:rgba(255,255,255,0.82); font-size:1rem; line-height:1.6; max-width:400px; }
+
+    .cta-btns { display:flex; gap:12px; flex-wrap:wrap; position:relative; z-index:1; flex-shrink:0; }
+
+    .cta-btn-white {
+      background:white; color:var(--coral);
+      padding:14px 28px; border-radius:14px;
+      text-decoration:none; font-weight:700; font-size:0.95rem;
+      box-shadow:0 6px 20px rgba(0,0,0,0.12);
+      transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      display:inline-block;
+    }
+    .cta-btn-white:hover { transform:translateY(-4px) scale(1.02); }
+
+    .cta-btn-outline {
+      background:rgba(255,255,255,0.18);
+      color:white;
+      padding:14px 28px; border-radius:14px;
+      text-decoration:none; font-weight:700; font-size:0.95rem;
+      border:1.5px solid rgba(255,255,255,0.4);
+      transition:all 0.2s;
+      display:inline-block;
+    }
+    .cta-btn-outline:hover { background:rgba(255,255,255,0.28); transform:translateY(-2px); }
+
+    /* ── EMERGENCY ── */
+    .emergency {
+      background:linear-gradient(135deg,#fff5f5,#ffe8e8);
+      border-top:2px solid #fc8181;
+      padding:16px 80px;
+      display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap;
+      position:relative; z-index:1;
+    }
+    .emergency p { font-size:0.88rem; color:#c53030; font-weight:600; }
+    .emergency a { background:#c53030; color:white; padding:7px 18px; border-radius:50px; text-decoration:none; font-weight:700; font-size:0.82rem; transition:all 0.2s; }
+    .emergency a:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(197,48,48,0.35); }
+
+    /* ── FOOTER ── */
+    footer { background:var(--navy); padding:28px 80px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; position:relative; z-index:1; }
+    footer .logo { color:white; }
+    .footer-links { display:flex; gap:20px; }
+    .footer-links a { color:rgba(255,255,255,0.45); text-decoration:none; font-size:0.85rem; transition:color 0.2s; }
+    .footer-links a:hover { color:white; }
+    footer p { font-size:0.82rem; color:rgba(255,255,255,0.35); }
+
+    /* ── CHAT WIDGET ── */
+    .chat-float { position:fixed; bottom:28px; right:28px; z-index:999; }
+    .chat-popup { position:absolute; bottom:72px; right:0; width:340px; background:rgba(255,255,255,0.92); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,0.85); border-radius:24px; box-shadow:0 24px 60px rgba(26,43,74,0.15); overflow:hidden; display:none; flex-direction:column; animation:popUp 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes popUp { from{opacity:0;transform:scale(0.85) translateY(14px)} to{opacity:1;transform:scale(1) translateY(0)} }
+    .popup-header { background:linear-gradient(135deg,var(--coral),var(--peach)); padding:16px 20px; display:flex; align-items:center; gap:12px; }
+    .popup-av { width:38px; height:38px; background:rgba(255,255,255,0.22); border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+    .popup-hinfo strong { color:white; font-size:0.92rem; display:block; }
+    .popup-hinfo span { color:rgba(255,255,255,0.8); font-size:0.73rem; }
+    .popup-msgs { flex:1; padding:16px; display:flex; flex-direction:column; gap:10px; max-height:260px; overflow-y:auto; }
+    .pmsg { padding:10px 14px; border-radius:14px; font-size:0.84rem; line-height:1.5; max-width:82%; animation:fadeUp 0.3s ease; }
+    .pmsg-bot { background:var(--blush); color:var(--text-dark); border-bottom-left-radius:4px; align-self:flex-start; }
+    .pmsg-user { background:linear-gradient(135deg,var(--coral),var(--peach)); color:white; border-bottom-right-radius:4px; align-self:flex-end; }
+    .typing-ind { display:flex; gap:4px; padding:10px 14px; background:var(--blush); border-radius:14px; border-bottom-left-radius:4px; align-self:flex-start; width:fit-content; }
+    .td { width:6px; height:6px; background:var(--coral); border-radius:50%; animation:tdot 1.2s infinite; }
+    .td:nth-child(2){animation-delay:0.2s} .td:nth-child(3){animation-delay:0.4s}
+    @keyframes tdot { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+    .popup-input { padding:12px 16px; border-top:1px solid rgba(232,115,90,0.1); display:flex; gap:8px; }
+    .popup-input input { flex:1; border:1.5px solid rgba(232,115,90,0.18); border-radius:50px; padding:9px 16px; font-size:0.84rem; font-family:'DM Sans',sans-serif; outline:none; background:white; transition:border-color 0.2s; }
+    .popup-input input:focus { border-color:var(--coral); }
+    .send-btn { width:38px; height:38px; background:linear-gradient(135deg,var(--coral),var(--peach)); border:none; border-radius:50%; color:white; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.95rem; box-shadow:0 4px 12px rgba(232,115,90,0.3); transition:transform 0.2s; flex-shrink:0; }
+    .send-btn:hover { transform:scale(1.12); }
+    .chat-fab { width:58px; height:58px; background:linear-gradient(135deg,var(--coral),var(--peach)); border:none; border-radius:50%; color:white; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1.35rem; box-shadow:0 8px 24px rgba(232,115,90,0.45); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+    .chat-fab:hover { transform:scale(1.12); }
+
+    /* ── VOICE WIDGET ── */
+    .voice-float { position:fixed; bottom:28px; left:28px; z-index:999; }
+    .voice-popup { position:absolute; bottom:72px; left:0; width:330px; background:rgba(255,255,255,0.92); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,0.85); border-radius:24px; box-shadow:0 24px 60px rgba(26,43,74,0.15); overflow:hidden; display:none; flex-direction:column; animation:popUp 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+    .voice-fab { width:58px; height:58px; background:linear-gradient(135deg,var(--teal),var(--teal-light)); border:none; border-radius:50%; color:white; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1.35rem; box-shadow:0 8px 24px rgba(61,155,143,0.45); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); position:relative; }
+    .voice-fab:hover { transform:scale(1.12); }
+    .nbadge { position:absolute; top:-3px; right:-3px; background:var(--coral); color:white; font-size:0.55rem; font-weight:700; padding:2px 5px; border-radius:50px; }
+    .lbtn { background:rgba(61,155,143,0.08); border:1.5px solid transparent; border-radius:50px; padding:5px 11px; font-size:0.73rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; color:var(--text-mid); transition:all 0.2s; }
+    .lbtn:hover { border-color:var(--teal); color:var(--teal); }
+    .sel-lang { background:#e0f4f2 !important; border-color:var(--teal) !important; color:var(--teal) !important; }
+    @keyframes micPulse { 0%,100%{box-shadow:0 8px 24px rgba(61,155,143,0.4);transform:scale(1)} 50%{box-shadow:0 8px 40px rgba(61,155,143,0.7);transform:scale(1.08)} }
+    .rpill { display:flex; align-items:flex-start; gap:8px; padding:9px 12px; border-radius:11px; font-size:0.8rem; }
+
+    /* REVEAL */
+    .reveal { opacity:0; transform:translateY(32px); transition:opacity 0.7s ease,transform 0.7s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+    @media(max-width:1024px){
+      .hero { grid-template-columns:1fr; padding:100px 32px 60px; gap:40px; }
+      .hero-right { display:none; }
+      .stats-strip { grid-template-columns:repeat(2,1fr); padding:40px 32px; }
+      .features-section,.testimonials-section,.cta-section { padding:60px 32px; }
+      .how-section { padding:60px 32px; }
+      .how-inner { grid-template-columns:1fr; gap:40px; }
+      .features-layout,.testimonials-layout { grid-template-columns:1fr; }
+      .feat-span2 { grid-column:span 1; }
+      .cta-inner { flex-direction:column; padding:40px 32px; text-align:center; }
+      .cta-text p { max-width:100%; margin:0 auto; }
+      .emergency,footer { padding:16px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating orbs -->
+<div class="orb" style="width:500px;height:500px;background:rgba(232,115,90,0.12);top:-200px;right:-100px;animation-duration:8s"></div>
+<div class="orb" style="width:400px;height:400px;background:rgba(61,155,143,0.1);bottom:100px;left:-150px;animation-duration:10s;animation-delay:2s"></div>
+<div class="orb" style="width:300px;height:300px;background:rgba(124,58,237,0.08);top:40%;left:30%;animation-duration:12s;animation-delay:4s"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">🧠</div>
+    MindBridge
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#testimonials">Stories</a></li>
+    <li><a href="student.html" class="nav-ghost">Student Support</a></li>
+    <li><a href="guide.html" class="nav-pill">Consultant Portal →</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+
+    <h1>Your mind<br/>deserves <em>real<br/>support</em> too.</h1>
+    <p class="hero-desc">MindBridge is your 24/7 AI-powered mental wellness companion — built for college students in India. Talk freely, feel heard, and find your way forward.</p>
+    <div class="hero-btns">
+      <a href="student.html" class="btn-hero-primary">
+        <div class="btn-icon">🎓</div>
+        <div><strong style="display:block">I'm a Student</strong><span style="font-size:0.75rem;font-weight:400;opacity:0.85">Get support &amp; screening</span></div>
+      </a>
+      <a href="guide.html" class="btn-hero-secondary">
+        <div class="btn-icon">👨‍⚕️</div>
+        <div><strong style="display:block">I'm a Consultant</strong><span style="font-size:0.75rem;font-weight:400;opacity:0.85">View student reports</span></div>
+      </a>
+    </div>
+    <div class="hero-trust">
+      <div class="trust-avatars">
+        <div class="trust-avatar" style="background:linear-gradient(135deg,var(--coral),var(--peach))">P</div>
+        <div class="trust-avatar" style="background:linear-gradient(135deg,var(--teal),var(--teal-light))">K</div>
+        <div class="trust-avatar" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)">A</div>
+        <div class="trust-avatar" style="background:linear-gradient(135deg,var(--navy),#2d4a7a)">R</div>
+      </div>
+      <div class="trust-text">
+        <strong>500+ students supported</strong>
+        <span>Across CIT Coimbatore</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-card-main">
+      <div class="card-header">
+        <div class="card-avatar-wrap">
+          <div class="card-avatar">🧠</div>
+          <div class="card-online"></div>
+        </div>
+        <div class="card-info">
+          <strong>MindBridge AI</strong>
+          <span>● Always here for you</span>
+        </div>
+      </div>
+      <div class="chat-msgs">
+        <div class="cmsg cmsg-bot">Hi! I'm here to listen. How are you feeling today? 💙</div>
+        <div class="cmsg cmsg-user">I've been so stressed about my exams lately...</div>
+        <div class="cmsg cmsg-bot">I hear you. Exam stress is completely real and valid. You're not alone — let's work through this together 🌟</div>
+        <div class="cmsg cmsg-user">That actually helps. What should I do?</div>
+        <div class="cmsg cmsg-bot">Let's start with your breathing. Try 4-7-8: inhale 4s, hold 7s, exhale 8s 🌬️</div>
+      </div>
+    </div>
+
+    <!-- Floating mini cards -->
+    <div class="float-card float-card-1">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:28px;height:28px;background:linear-gradient(135deg,#4ade80,#22c55e);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.8rem">✓</div>
+        <div>
+          <strong style="font-size:0.78rem;color:var(--navy);display:block">Screening Done</strong>
+          <span style="font-size:0.7rem;color:var(--text-mid)">Mild — Keep it up!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="float-card float-card-2">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="font-size:1.2rem">🎤</div>
+        <div>
+          <strong style="font-size:0.78rem;color:var(--navy);display:block">Voice Report Sent</strong>
+          <span style="font-size:0.7rem;color:var(--teal);font-weight:600">Counselor notified ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="float-card float-card-3">
+      <div style="font-size:0.75rem;font-weight:700;color:var(--text-mid);margin-bottom:4px">Mood Today</div>
+      <div style="font-size:1.6rem">😊</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item reveal">
+    <div class="stat-num">500+</div>
+    <div class="stat-lbl">Students Supported</div>
+  </div>
+  <div class="stat-item reveal">
+    <div class="stat-num">24/7</div>
+    <div class="stat-lbl">Always Available</div>
+  </div>
+  <div class="stat-item reveal">
+    <div class="stat-num">5</div>
+    <div class="stat-lbl">Indian Languages</div>
+  </div>
+  <div class="stat-item reveal">
+    <div class="stat-num">100%</div>
+    <div class="stat-lbl">Free &amp; Anonymous</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <p class="section-eyebrow reveal">What we offer</p>
+  <h2 class="section-heading reveal">Everything you need<br/>to feel better</h2>
+
+  <div class="features-layout">
+
+    <!-- AI Chat — tall left -->
+    <div class="feat-card feat-dark" style="grid-row:span 2" id="features">
+      <div class="dblob" style="width:250px;height:250px;background:white;top:-80px;right:-80px"></div>
+      <div class="feat-icon feat-icon-light">💬</div>
+      <span class="feat-tag tag-on-dark">AI Support Chat</span>
+      <h3>Talk to someone who truly listens</h3>
+      <p style="margin-bottom:20px">Our empathetic AI is available 24/7 — completely judgement-free. It understands your feelings and gives personalized coping strategies.</p>
+      <div style="background:rgba(255,255,255,0.06);border-radius:16px;padding:16px;border:1px solid rgba(255,255,255,0.08)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <div style="width:28px;height:28px;background:linear-gradient(135deg,var(--coral),var(--peach));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.8rem">🧠</div>
+          <span style="color:rgba(255,255,255,0.7);font-size:0.78rem;font-weight:600">MindBridge AI</span>
+          <span style="color:#4ade80;font-size:0.7rem;margin-left:auto">● Online</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div style="background:rgba(255,255,255,0.1);padding:8px 12px;border-radius:10px;border-bottom-left-radius:3px;font-size:0.8rem;color:rgba(255,255,255,0.85);max-width:85%">I hear you. Exam stress is real. Let's work through this 🌟</div>
+          <div style="background:rgba(232,115,90,0.3);padding:8px 12px;border-radius:10px;border-bottom-right-radius:3px;font-size:0.8rem;color:rgba(255,255,255,0.9);max-width:85%;align-self:flex-end;border:1px solid rgba(232,115,90,0.3)">That really helps, thank you 💙</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screening -->
+    <div class="feat-card feat-dark reveal">
+      <div class="feat-icon feat-icon-light">📋</div>
+      <span class="feat-tag tag-on-dark">Mental Screening</span>
+      <h3>4 clinically validated tests</h3>
+      <div class="mini-bars">
+        <div class="mini-bar-row"><span class="mini-bar-lbl">PHQ-9</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:72%"></div></div></div>
+        <div class="mini-bar-row"><span class="mini-bar-lbl">GAD-7</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:55%"></div></div></div>
+        <div class="mini-bar-row"><span class="mini-bar-lbl">PSS</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:84%"></div></div></div>
+        <div class="mini-bar-row"><span class="mini-bar-lbl">Sleep</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:48%"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Voice -->
+    <div class="feat-card feat-coral reveal">
+      <div class="dblob" style="width:120px;height:120px;background:white;bottom:-40px;right:-40px"></div>
+      <div class="feat-icon feat-icon-light">🎤</div>
+      <span class="feat-tag tag-on-dark">Voice AI</span>
+      <h3>Just speak your mind</h3>
+      <p>AI listens, detects emotions and sends a report to your counselor.</p>
+      <div class="lang-row">
+        <span class="lpill">🌺 Tamil</span>
+        <span class="lpill">🇮🇳 Hindi</span>
+        <span class="lpill">🌸 Telugu</span>
+        <span class="lpill">🌴 Malayalam</span>
+        <span class="lpill">🇬🇧 English</span>
+      </div>
+    </div>
+
+    <!-- Privacy + Counselor connect -->
+    <div class="feat-card feat-glass feat-span2 reveal" style="display:flex;align-items:center;gap:40px">
+      <div style="display:flex;align-items:center;gap:16px;flex:1">
+        <div class="feat-icon feat-icon-navy" style="margin-bottom:0;flex-shrink:0">🔒</div>
+        <div>
+          <span class="feat-tag tag-on-light" style="display:inline-block;margin-bottom:6px">Privacy First</span>
+          <h3 style="color:var(--navy);font-size:1.05rem;margin-bottom:6px">100% Private &amp; Secure</h3>
+          <p style="color:var(--text-mid)">Your data is encrypted. Only you and your verified counselor can access your information.</p>
+        </div>
+      </div>
+      <div style="width:1px;height:80px;background:rgba(26,43,74,0.08);flex-shrink:0"></div>
+      <div style="display:flex;align-items:center;gap:16px;flex:1">
+        <div class="feat-icon feat-icon-navy" style="margin-bottom:0;flex-shrink:0">👨‍⚕️</div>
+        <div>
+          <span class="feat-tag tag-on-light" style="display:inline-block;margin-bottom:6px">Counselor Connect</span>
+          <h3 style="color:var(--navy);font-size:1.05rem;margin-bottom:6px">Real Human Support</h3>
+          <p style="color:var(--text-mid)">Your results reach your college counselor who proactively reaches out to you.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="how-inner">
+    <div class="how-left reveal">
+      <p class="section-eyebrow">Simple Process</p>
+      <h2 class="section-heading">How MindBridge works</h2>
+    </div>
+    <div class="how-steps reveal">
+      <div class="how-step">
+        <div class="how-step-num">01</div>
+        <div class="how-step-body">
+          <strong>Verify Your Identity</strong>
+          <p>Sign in with your CIT college email. We verify you're a real student using OTP and voice confirmation.</p>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">02</div>
+        <div class="how-step-body">
+          <strong>Complete Screening</strong>
+          <p>Take 4 clinically validated assessments — PHQ-9, GAD-7, PSS, and Sleep quality — in under 10 minutes.</p>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">03</div>
+        <div class="how-step-body">
+          <strong>Chat with AI</strong>
+          <p>Get personalized coping strategies from our empathetic AI based on your specific results.</p>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-step-num">04</div>
+        <div class="how-step-body">
+          <strong>Counselor Connects</strong>
+          <p>Your college counselor receives your report and proactively reaches out to support you.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section" id="testimonials">
+  <p class="section-eyebrow reveal">Student Stories</p>
+  <h2 class="section-heading reveal">Real students,<br/>real change</h2>
+
+  <div class="testimonials-layout">
+    <div class="tcard tcard-featured reveal">
+      <div class="stars">★★★★★</div>
+      <q>MindBridge helped me realize I was dealing with anxiety, not just stress. The AI felt genuinely caring — like talking to a wise friend at 3am. My counselor reached out the very next day.</q>
+      <div class="tcard-author">
+        <div class="tcard-av" style="background:linear-gradient(135deg,var(--coral),var(--peach))">P</div>
+        <div>
+          <strong>Priya S.</strong>
+          <span>3rd Year, CSE · CIT</span>
+        </div>
+      </div>
+    </div>
+    <div class="tcard reveal">
+      <div class="stars" style="color:var(--coral)">★★★★★</div>
+      <q>I spoke in Tamil and it understood everything perfectly. I didn't feel alone anymore. The voice feature is amazing.</q>
+      <div class="tcard-author">
+        <div class="tcard-av" style="background:linear-gradient(135deg,var(--teal),var(--teal-light))">K</div>
+        <div>
+          <strong style="color:var(--navy)">Karthik M.</strong>
+          <span>2nd Year, ECE</span>
+        </div>
+      </div>
+    </div>
+    <div class="tcard reveal">
+      <div class="stars" style="color:var(--coral)">★★★★★</div>
+      <q>The screening gave me language to describe what I was feeling. The PHQ-9 results helped my counselor understand me immediately.</q>
+      <div class="tcard-author">
+        <div class="tcard-av" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)">A</div>
+        <div>
+          <strong style="color:var(--navy)">Ananya R.</strong>
+          <span>1st Year, MBA</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner reveal">
+    <div class="cta-text">
+      <h2>Ready to feel better?</h2>
+      <p>MindBridge is here for you — 24/7, free, and completely anonymous. You don't have to face this alone.</p>
+    </div>
+    <div class="cta-btns">
+      <a href="student.html" class="cta-btn-white">🎓 Start as Student</a>
+      <a href="guide.html" class="cta-btn-outline">👨‍⚕️ Consultant Login →</a>
+    </div>
+  </div>
+</section>
+
+<!-- EMERGENCY -->
+<div class="emergency">
+  <p>🆘 In crisis? Reach out immediately — you are not alone.</p>
+  <a href="tel:9152987821">📞 iCall: 9152987821</a>
+  <a href="tel:+919999666555">📞 Vandrevala: +91 9999-666-555</a>
+  <a href="tel:1098">📞 Childline: 1098</a>
+  <a href="tel:112">🚨 Emergency: 112</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="logo"><div class="logo-icon">🧠</div>MindBridge</a>
+  <div class="footer-links">
+    <a href="student.html">🎓 Student Support</a>
+    <a href="guide.html">👨‍⚕️ Consultant Portal</a>
+  </div>
+  <p>Built with 💙 at CIT Coimbatore © 2026</p>
+</footer>
+
+<!-- CHAT WIDGET -->
+<div class="chat-float">
+  <div class="chat-popup" id="chatPopup">
+    <div class="popup-header">
+      <div class="popup-av">🧠</div>
+      <div class="popup-hinfo"><strong>MindBridge</strong><span>● Online — here to help</span></div>
+    </div>
+    <div class="popup-msgs" id="popupMsgs">
+      <div class="pmsg pmsg-bot">Hi! 👋 Are you a student or a counselor? I'll guide you!</div>
+    </div>
+    <div class="popup-input">
+      <input type="text" id="popupInput" placeholder="Type a message..."/>
+      <button class="send-btn" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+  <button class="chat-fab" id="chatFab" onclick="toggleChat()">💬</button>
+</div>
+
+<!-- VOICE WIDGET -->
+<div class="voice-float">
+  <div class="voice-popup" id="voicePopup">
+    <div style="background:linear-gradient(135deg,var(--teal),var(--teal-light));padding:16px 20px;display:flex;align-items:center;gap:12px">
+      <div style="width:36px;height:36px;background:rgba(255,255,255,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem">🎤</div>
+      <div><strong style="display:block;color:white;font-size:0.92rem">Voice Support</strong><span style="font-size:0.73rem;color:rgba(255,255,255,0.8)">Speak in your language</span></div>
+    </div>
+    <div style="padding:18px">
+      <p style="font-size:0.72rem;font-weight:700;color:var(--text-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.8px">Select Language</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
+        <button onclick="selLang(this,'en-IN','English')" class="lbtn sel-lang">🇬🇧 English</button>
+        <button onclick="selLang(this,'ta-IN','Tamil')" class="lbtn">🌺 Tamil</button>
+        <button onclick="selLang(this,'hi-IN','Hindi')" class="lbtn">🇮🇳 Hindi</button>
+        <button onclick="selLang(this,'te-IN','Telugu')" class="lbtn">🌸 Telugu</button>
+        <button onclick="selLang(this,'ml-IN','Malayalam')" class="lbtn">🌴 Malayalam</button>
+      </div>
+      <div style="text-align:center;margin-bottom:14px">
+        <button id="micBtn" onclick="toggleRec()" style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal-light));border:none;color:white;font-size:1.4rem;cursor:pointer;box-shadow:0 8px 24px rgba(61,155,143,0.4);display:flex;align-items:center;justify-content:center;margin:0 auto 10px">🎤</button>
+        <p id="micStatus" style="font-size:0.8rem;color:var(--text-mid);font-weight:500">Click mic to start</p>
+      </div>
+      <div id="transcriptBox" style="display:none;margin-bottom:12px">
+        <p style="font-size:0.7rem;font-weight:700;color:var(--text-dark);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">📝 Heard:</p>
+        <div id="transcriptText" style="background:rgba(255,255,255,0.7);border-radius:10px;padding:10px;font-size:0.82rem;color:var(--text-dark);line-height:1.5;border:1px solid #e0e0e0;min-height:40px"></div>
+      </div>
+      <div id="reportBox" style="display:none;margin-bottom:12px">
+        <p style="font-size:0.7rem;font-weight:700;color:var(--text-dark);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">📊 Analysis:</p>
+        <div id="reportContent" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+      <div id="voiceActions" style="display:none;flex-direction:column;gap:6px">
+        <button onclick="sendReport()" style="background:linear-gradient(135deg,var(--teal),var(--teal-light));color:white;border:none;border-radius:50px;padding:10px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">📤 Send Report to Counselor</button>
+        <button onclick="resetVoice()" style="background:transparent;color:var(--text-mid);border:1.5px solid #e0e0e0;border-radius:50px;padding:9px;font-size:0.78rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">🔄 Record Again</button>
+      </div>
+      <div id="sentMsg" style="display:none;text-align:center;padding:12px;background:#e0f4f2;border-radius:12px;border:1px solid var(--teal-light)">
+        <p style="font-size:0.85rem;font-weight:600;color:var(--teal)">✅ Report sent!</p>
+        <p style="font-size:0.75rem;color:var(--teal);margin-top:3px">Your counselor will reach out soon 💙</p>
+      </div>
+    </div>
+  </div>
+  <button onclick="toggleVoice()" id="voiceFab" class="voice-fab">🎤<span class="nbadge">NEW</span></button>
+</div>
+
+<script>
+  // SCROLL REVEAL
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => { if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  // CHAT
+  let chatOpen = false;
+  function toggleChat() {
+    chatOpen = !chatOpen;
+    document.getElementById('chatPopup').style.display = chatOpen ? 'flex' : 'none';
+    document.getElementById('chatFab').textContent = chatOpen ? '✕' : '💬';
+  }
+  async function sendMsg() {
+    const input = document.getElementById('popupInput');
+    const text = input.value.trim(); if (!text) return;
+    const msgs = document.getElementById('popupMsgs');
+    const uDiv = document.createElement('div'); uDiv.className = 'pmsg pmsg-user'; uDiv.textContent = text;
+    msgs.appendChild(uDiv); input.value = ''; msgs.scrollTop = msgs.scrollHeight;
+    const typing = document.createElement('div'); typing.className = 'typing-ind';
+    typing.innerHTML = '<div class="td"></div><div class="td"></div><div class="td"></div>';
+    msgs.appendChild(typing); msgs.scrollTop = msgs.scrollHeight;
+    try {
+      const res = await fetch('http://localhost:8000/welcome', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text }) });
+      const data = await res.json(); typing.remove();
+      const bDiv = document.createElement('div'); bDiv.className = 'pmsg pmsg-bot'; bDiv.textContent = data.response; msgs.appendChild(bDiv);
+    } catch { typing.remove(); const bDiv = document.createElement('div'); bDiv.className = 'pmsg pmsg-bot'; bDiv.textContent = "Make sure backend is running! 💙"; msgs.appendChild(bDiv); }
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  document.getElementById('popupInput').addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
+
+  // VOICE
+  let voiceOpen = false, isRec = false, selCode = 'en-IN', selName = 'English', recog = null, transcript = '';
+  function toggleVoice() {
+    voiceOpen = !voiceOpen;
+    document.getElementById('voicePopup').style.display = voiceOpen ? 'flex' : 'none';
+    document.getElementById('voiceFab').innerHTML = voiceOpen ? '✕' : '🎤<span class="nbadge">NEW</span>';
+  }
+  function selLang(btn, code, name) {
+    document.querySelectorAll('.lbtn').forEach(b => b.classList.remove('sel-lang'));
+    btn.classList.add('sel-lang'); selCode = code; selName = name;
+  }
+  function toggleRec() { isRec ? stopRec() : startRec(); }
+  function startRec() {
+    if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) { document.getElementById('micStatus').textContent = '⚠️ Use Chrome'; return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recog = new SR(); recog.lang = selCode; recog.continuous = true; recog.interimResults = true;
+    isRec = true; transcript = '';
+    document.getElementById('micBtn').style.animation = 'micPulse 1s infinite'; document.getElementById('micBtn').innerHTML = '⏹️';
+    document.getElementById('micStatus').textContent = '🔴 Recording in ' + selName + '...'; document.getElementById('micStatus').style.color = 'var(--coral)';
+    recog.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) transcript += e.results[i][0].transcript + ' '; else interim += e.results[i][0].transcript; } document.getElementById('transcriptText').textContent = transcript + interim; document.getElementById('transcriptBox').style.display = 'block'; };
+    recog.onerror = () => stopRec(); recog.start();
+  }
+  function stopRec() {
+    if (recog) recog.stop(); isRec = false;
+    document.getElementById('micBtn').style.animation = ''; document.getElementById('micBtn').innerHTML = '🎤';
+    document.getElementById('micStatus').textContent = '✅ Analyzing...'; document.getElementById('micStatus').style.color = 'var(--teal)';
+    setTimeout(() => analyzeVoice(transcript || 'Student spoke.'), 700);
+  }
+  async function analyzeVoice(t) {
+    const prompt = `Student spoke in ${selName}. Transcript: "${t}". Respond ONLY in JSON: {"english_summary":"...","detected_emotions":["..."],"severity":"Mild/Moderate/Severe","flag_counselor":true/false,"reason":"..."}`;
+    try {
+      const res = await fetch('http://localhost:8000/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: prompt }) });
+      const data = await res.json(); const report = JSON.parse(data.response.replace(/```json|```/g, '').trim()); showReport(report, t);
+    } catch { showReport({ english_summary: t, detected_emotions: ['stressed'], severity: 'Moderate', flag_counselor: false, reason: 'Student expressed stress' }, t); }
+  }
+  function showReport(report, t) {
+    window.lastReport = report; document.getElementById('transcriptText').textContent = t; document.getElementById('transcriptBox').style.display = 'block';
+    const c = { Mild: { bg: '#e8f8f0', color: '#16a34a', e: '🟢' }, Moderate: { bg: '#fffbeb', color: '#d97706', e: '🟡' }, Severe: { bg: '#fef2f2', color: '#dc2626', e: '🔴' } };
+    const s = c[report.severity] || c.Mild;
+    document.getElementById('reportContent').innerHTML = `
+      <div class="rpill" style="background:#f0f8ff;border:1px solid #bfdbfe"><span>📝</span><div><strong style="font-size:0.7rem;color:#1e40af;display:block">Summary</strong><span style="font-size:0.77rem;color:#1e3a8a;font-weight:400">${report.english_summary}</span></div></div>
+      <div class="rpill" style="background:#fdf4ff;border:1px solid #e9d5ff"><span>💭</span><div><strong style="font-size:0.7rem;color:#7e22ce;display:block">Emotions</strong><span style="font-size:0.77rem;color:#6b21a8;font-weight:400">${report.detected_emotions.join(', ')}</span></div></div>
+      <div class="rpill" style="background:${s.bg};border:1px solid ${s.color}40"><span>${s.e}</span><div><strong style="font-size:0.7rem;color:${s.color};display:block">Severity: ${report.severity}</strong><span style="font-size:0.77rem;color:${s.color};font-weight:400">${report.reason}</span></div></div>
+      ${report.flag_counselor ? '<div class="rpill" style="background:#fef2f2;border:1px solid #fca5a5"><span>🚨</span><div><strong style="font-size:0.7rem;color:#dc2626;display:block">Urgent</strong><span style="font-size:0.77rem;color:#b91c1c;font-weight:400">Needs immediate attention</span></div></div>' : ''}
+    `;
+    document.getElementById('reportBox').style.display = 'block'; document.getElementById('voiceActions').style.display = 'flex';
+    document.getElementById('micStatus').textContent = 'Analysis complete! 💙';
+  }
+  async function sendReport() {
+    try {
+      const res = await fetch('http://localhost:8000/voice-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ student_name: 'Anonymous', student_email: 'anonymous@cit.edu.in', language: selName, transcript, english_summary: window.lastReport?.english_summary || transcript, emotions: window.lastReport?.detected_emotions || ['unknown'], severity: window.lastReport?.severity || 'Mild', flag_counselor: window.lastReport?.flag_counselor || false, reason: window.lastReport?.reason || '' }) });
+      const data = await res.json(); document.getElementById('voiceActions').style.display = 'none';
+      const msg = document.getElementById('sentMsg');
+      if (data.flagged) { msg.style.background = '#fef2f2'; msg.style.border = '1px solid #fca5a5'; msg.innerHTML = '<p style="font-size:0.85rem;font-weight:600;color:#dc2626">🚨 Urgent report sent!</p><p style="font-size:0.75rem;color:#dc2626;margin-top:3px">Counselor alerted 💙</p>'; }
+      msg.style.display = 'block';
+    } catch { alert('Backend not running!'); }
+  }
+  function resetVoice() {
+    transcript = ''; ['transcriptBox', 'reportBox', 'voiceActions', 'sentMsg'].forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById('micStatus').textContent = 'Click mic to start'; document.getElementById('micStatus').style.color = 'var(--text-mid)';
+  }
+</script>
+</body>
+</html>
